@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --color-brand-50: #f8f9fa;
+  --color-brand-100: #e9ecef;
+  --color-brand-200: #dee2e6;
+  --color-brand-300: #ced4da;
+  --color-brand-400: #adb5bd;
+  --color-brand-500: #6c757d;
+  --color-brand-600: #495057;
+  --color-brand-700: #343a40;
+  --color-brand-800: #212529;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-brand-800);
+  color: var(--color-brand-50);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-brand-300);
+  color: var(--color-brand-800);
+}
