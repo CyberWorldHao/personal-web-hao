@@ -1,55 +1,31 @@
-"use client";
+import type { HeroBlock, LinkItem } from "@/data/profile";
+import Icon from "./Icon";
+import Media from "./Media";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { profile } from "@/data/profile";
-
-export default function Hero() {
+export default function Hero({ block, available }: { block: HeroBlock; available: (item: LinkItem) => boolean }) {
+  const { id, eyebrow, title, accent, subtitle, primary, secondary, location, media, cue } = block;
+  const split = block.layout === "split";
   return (
-    <section
-      id="top"
-      className="relative isolate flex min-h-dvh items-center justify-center overflow-hidden"
-    >
-      <Image
-        src="/images/hero-bg.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-center"
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-brand-800/70 via-brand-800/55 to-brand-800"
-        aria-hidden="true"
-      />
-
-      <motion.div
-        className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-28 text-center sm:px-6 sm:py-32 lg:px-8"
-        initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div className="relative mb-8 h-28 w-28 overflow-hidden rounded-full border border-brand-400/60 shadow-[0_0_0_6px_rgba(33,37,41,0.35)] sm:mb-10 sm:h-36 sm:w-36 md:h-40 md:w-40">
-          <Image
-            src="/images/profile.jpg"
-            alt={`Portrait of ${profile.name}`}
-            fill
-            priority
-            sizes="(max-width: 640px) 112px, (max-width: 768px) 144px, 160px"
-            className="object-cover"
-          />
+    <section id={id} data-layout={block.layout} data-section="hero" className={`hero tone-${block.background ?? "base"}`}>
+      <div className="hero-art">
+        <Media className="hero-image" media={media} priority
+          sizes={split ? "(min-width: 736px) 55vw, 100vw" : "(max-width: 540px) 540px, 100vw"} />
+      </div>
+      <div className="wrap hero-inner">
+        <div className="hero-copy">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <h1>{title}<span>{accent}</span></h1>
+          {subtitle && <p className="intro">{subtitle}</p>}
+          <div className="actions">
+            {primary && available(primary) && <a className="button" href={primary.href}>{primary.label}<Icon name="down" size={18} /></a>}
+            {secondary && available(secondary) && <a className="button secondary" href={secondary.href}>{secondary.label}<Icon name="upRight" size={16} /></a>}
+          </div>
         </div>
-
-        <h1 className="text-4xl font-semibold tracking-tight text-brand-50 sm:text-5xl md:text-6xl lg:text-7xl">
-          {profile.name}
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-brand-200 sm:mt-5 sm:text-lg md:text-xl">
-          {profile.title}
-        </p>
-        <p className="mt-2 text-sm tracking-[0.18em] text-brand-400 uppercase sm:text-base">
-          {profile.company}
-        </p>
-      </motion.div>
+        <div className="hero-meta">
+          {cue && available(cue) && <a className="cue" href={cue.href}><Icon name="down" size={16} />{cue.label}</a>}
+          {location && <span className="location"><Icon name="pin" size={16} />{location}</span>}
+        </div>
+      </div>
     </section>
   );
 }

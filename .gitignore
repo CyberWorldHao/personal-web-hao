@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# Rebuilt by the development and export scripts
+/public/generated-media/
+/src/data/media.generated.json
+
 # production
 /build
 
@@ -32,6 +36,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+personal-web-hao-firebase-adminsdk-fbsvc-10fdf47c76.json
 !.env.example
 
 # vercel

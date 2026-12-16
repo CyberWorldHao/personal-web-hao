@@ -1,8 +1,16 @@
 @import "tailwindcss";
+@import "./foundation.css";
+@import "./hero.css";
+@import "./sections.css";
+@import "./community.css";
 @config "../../tailwind.config.ts";
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
+}
+
+:root,
+[data-theme="silver"] {
   --color-brand-50: #f8f9fa;
   --color-brand-100: #e9ecef;
   --color-brand-200: #dee2e6;
@@ -14,23 +22,59 @@
   --color-brand-800: #212529;
 }
 
-html {
-  scroll-behavior: smooth;
+[data-theme="brown"] {
+  --color-brand-50: #ede0d4;
+  --color-brand-100: #e6ccb2;
+  --color-brand-200: #ddb892;
+  --color-brand-300: #b08968;
+  --color-brand-400: #9c6644;
+  --color-brand-500: #815f51;
+  --color-brand-600: #644234;
+  --color-brand-700: #6d3d14;
+  --color-brand-800: #36241c;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+[data-theme="futuristic"] {
+  --color-brand-50: #80ffdb;
+  --color-brand-100: #e0aaff;
+  --color-brand-200: #56cfe1;
+  --color-brand-300: #48bfe3;
+  --color-brand-400: #5390d9;
+  --color-brand-500: #5e60ce;
+  --color-brand-600: #6930c3;
+  --color-brand-700: #7400b8;
+  --color-brand-800: #10002b;
 }
 
-body {
-  background: var(--color-brand-800);
-  color: var(--color-brand-50);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+[data-theme="red"] {
+  --color-brand-50: #fff0f3;
+  --color-brand-100: #ffccd5;
+  --color-brand-200: #ffb3c1;
+  --color-brand-300: #ff8fa3;
+  --color-brand-400: #ff4d6d;
+  --color-brand-500: #c9184a;
+  --color-brand-600: #a4133c;
+  --color-brand-700: #800f2f;
+  --color-brand-800: #590d22;
+}
+
+/* NOTE: the "happy" source palette is 100% light pastels with no dark tones.
+   50-500 below are from that palette. 600-800 are muted dark-plum neutrals
+   ADDED for text/background legibility only — they are not part of the
+   original palette. Swap them if a different dark accent is preferred. */
+[data-theme="happy"] {
+  --color-brand-50: #fbf8cc;
+  --color-brand-100: #b9fbc0;
+  --color-brand-200: #f3c4fb;
+  --color-brand-300: #f1c0e8;
+  --color-brand-400: #d8bbff;
+  --color-brand-500: #a3c4f3;
+  --color-brand-600: #6b5b73;
+  --color-brand-700: #4a3f52;
+  --color-brand-800: #2e2636;
 }
 
 ::selection {
-  background: var(--color-brand-300);
-  color: var(--color-brand-800);
+  background: var(--accent);
+  color: var(--on-accent);
 }

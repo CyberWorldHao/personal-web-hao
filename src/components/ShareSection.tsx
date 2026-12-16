@@ -1,96 +1,68 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { profile, siteUrl } from "@/data/profile";
+import { useEffect, useState } from "react";
+import { shareLabels, whatsappHref, type ShareBlock } from "@/data/contact";
+import Icon from "./Icon";
+import styles from "./contact.module.css";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0 },
-};
-
-function pageUrl(): string {
-  if (typeof window === "undefined") {
-    return siteUrl;
-  }
+function currentUrl() {
   return window.location.href.split("#")[0];
 }
 
-function buildShareMessage(url: string): string {
-  return `${profile.name} — ${profile.title} at ${profile.company}. View my profile: ${url}`;
-}
+export default function ShareSection({ block, url }: { block: ShareBlock; url: string }) {
+  const labels = { ...shareLabels, ...block.labels };
+  const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
 
-function whatsappHref(url: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(buildShareMessage(url))}`;
-}
-
-export default function ShareSection() {
-  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = window.setTimeout(() => setStatus("idle"), 2200);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(pageUrl());
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
+      await navigator.clipboard.writeText(currentUrl());
+      setStatus("copied");
     } catch {
-      setCopied(false);
+      setStatus("manual");
     }
   }
 
   return (
-    <section
-      id="share"
-      className="bg-brand-100 px-4 py-20 text-brand-800 sm:px-6 sm:py-28 lg:px-8 lg:py-32"
-    >
-      <motion.div
-        className="mx-auto max-w-3xl text-center"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.35 }}
-        variants={fadeUp}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <p className="text-xs tracking-[0.22em] text-brand-500 uppercase">
-          Share
-        </p>
-        <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
-          Pass this card along
-        </h2>
-        <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-brand-600 sm:text-lg">
-          Send a WhatsApp message with my details, or copy the link to this page.
-        </p>
-
-        <div className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+    <div className={styles.share} data-layout={block.layout ?? "center"}>
+      <div>
+        {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
+        <h2 id={`${block.id}-title`}>{block.title}</h2>
+        {block.subtitle && <p className="lead">{block.subtitle}</p>}
+      </div>
+      <div>
+        <div className="actions">
           <a
-            href={whatsappHref(siteUrl)}
+            className="button"
+            href={whatsappHref(block.message, url)}
             onClick={(event) => {
-              event.currentTarget.href = whatsappHref(pageUrl());
+              event.currentTarget.href = whatsappHref(block.message, currentUrl());
             }}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-800 px-8 text-sm font-medium tracking-wide text-brand-50 transition-colors hover:bg-brand-700"
           >
-            Share my profile
+            {labels.share}
+            <Icon name="upRight" size={18} />
           </a>
-          <button
-            type="button"
-            onClick={copyLink}
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-brand-400 bg-brand-50 px-8 text-sm font-medium tracking-wide text-brand-800 transition-colors hover:border-brand-600 hover:bg-brand-100"
-          >
-            Copy link
+          <button type="button" className="button secondary" onClick={copyLink}>
+            {labels.copy}
           </button>
         </div>
-      </motion.div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        className={`pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-brand-800 px-5 py-3 text-sm text-brand-50 shadow-lg transition-all duration-300 ${
-          copied ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
-        }`}
-      >
-        {copied ? "Link copied" : ""}
+        <div role="status" className={styles.feedback}>
+          {status === "copied" && labels.copied}
+          {status === "manual" && (
+            <label>
+              {labels.manual}
+              <input value={currentUrl()} readOnly onFocus={(event) => event.target.select()} />
+            </label>
+          )}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

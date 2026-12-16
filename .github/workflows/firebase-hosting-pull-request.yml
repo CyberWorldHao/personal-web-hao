@@ -22,6 +22,9 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          SITE_PROFILE: ${{ vars.SITE_PROFILE }}
+          BUSINESS_CONTACT_URL: ${{ vars.BUSINESS_CONTACT_URL }}
+          BOARDGAME_CONTACT_URL: ${{ vars.BOARDGAME_CONTACT_URL }}
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

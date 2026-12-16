@@ -1,0 +1,152 @@
+.contact {
+  align-items: start;
+  row-gap: var(--space-10);
+}
+
+.details,
+.form {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.channels {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.channels dt,
+.feedback {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.channels a {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--space-11);
+  max-width: 100%;
+  font-weight: 500;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.channels svg {
+  flex: none;
+}
+
+.channels a:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}
+
+.form {
+  padding: clamp(var(--space-5), 3vw, var(--space-10));
+}
+
+.form fieldset {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-5);
+}
+
+.form fieldset > div {
+  min-width: 0;
+}
+
+.form [name="website"] { width: 1px; }
+
+.form label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.form div :is(input, textarea, select),
+.feedback input {
+  display: block;
+  width: 100%;
+  min-height: var(--space-12);
+  padding: var(--space-3);
+  margin-top: var(--space-2);
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--ink) 55%, var(--surface));
+  border-radius: calc(var(--radius) * 0.6);
+  font-size: 1rem;
+}
+
+.form textarea {
+  resize: vertical;
+}
+
+.form div [aria-invalid="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.issue {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.form button:disabled {
+  cursor: progress;
+}
+
+.feedback {
+  margin-top: var(--space-3);
+  min-height: 1.5em;
+}
+
+.share {
+  display: grid;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.share[data-layout="center"] {
+  text-align: center;
+}
+
+.share[data-layout="center"] p {
+  margin-inline: auto;
+}
+
+.share[data-layout="center"] :global(.actions),
+.contact[data-layout="center"] .socials {
+  justify-content: center;
+}
+
+.contact[data-layout="center"] .details,
+.contact[data-layout="center"] .form {
+  width: min(100%, 42rem);
+  justify-self: center;
+}
+
+.contact[data-layout="center"] .details {
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .contact:not([data-layout="center"], [data-layout="wide"]) .details {
+    grid-column: 1 / span 5;
+  }
+
+  .contact:not([data-layout="center"], [data-layout="wide"]) .form {
+    grid-column: 7 / -1;
+  }
+
+  .contact[data-layout="wide"] .channels,
+  .share[data-layout="split"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

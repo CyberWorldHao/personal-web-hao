@@ -1,54 +1,93 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { profile } from "@/data/profile";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import type { SiteProfile } from "@/data/profile";
+import { ui } from "@/data/ui";
+import Icon from "./Icon";
+import Media from "./Media";
 
-const links = [
-  { href: "#about", label: "About" },
-  { href: "#contact", label: "Contact" },
-  { href: "#share", label: "Share" },
-] as const;
+type Props = Pick<SiteProfile, "brand" | "nav" | "action"> & { first: string };
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+function wrapFocus(event: KeyboardEvent<HTMLDialogElement>) {
+  if (event.key !== "Tab") return;
+  const controls = event.currentTarget.querySelectorAll<HTMLElement>("button, a[href]");
+  const first = controls[0];
+  const last = controls[controls.length - 1];
+  if (event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
+export default function Navbar({ brand, nav, action, first }: Props) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState("#" + first);
+  const [raised, setRaised] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-section]"));
+    const links = [...nav, ...(action ? [action] : [])];
+    let frame = 0;
+    function update() {
+      frame = 0;
+      setRaised(window.scrollY > 20);
+      const visible = targets.filter(el => el.getBoundingClientRect().top < innerHeight * 0.32);
+      const section = visible.reverse().find(el => links.some(link => link.href === "#" + el.id));
+      setActive("#" + (section?.id ?? first));
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    schedule();
+    const wide = window.matchMedia("(min-width: 62rem)");
+    const close = () => { if (wide.matches) dialog.current?.close(); };
+    wide.addEventListener("change", close);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      wide.removeEventListener("change", close);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [nav, action, first]);
+
+  function menuLinks() {
+    return nav.map(link => (
+      <a key={link.href} href={link.href} aria-current={active === link.href ? "location" : undefined}
+        onClick={() => dialog.current?.close()}>{link.label}</a>
+    ));
+  }
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled
-          ? "border-b border-brand-700/80 bg-brand-800/85 backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <nav
-        className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:h-16 sm:px-6 lg:px-8"
-        aria-label="Primary"
-      >
-        <a
-          href="#top"
-          className="inline-flex min-h-11 max-w-[42%] items-center truncate text-sm font-medium tracking-wide text-brand-50"
-        >
-          {profile.name}
+    <header className={`masthead${raised ? " raised" : ""}`}>
+      <nav className="wrap nav-inner" aria-label={ui.primary}>
+        <a href={"#" + first} className="brand">
+          <Media className="brand-mark" media={brand.logo} sizes="40px" />
+          <span>{brand.wordmark}</span>
         </a>
-        <ul className="flex items-center gap-1 sm:gap-2">
-          {links.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs tracking-wide text-brand-300 transition-colors hover:text-brand-50 sm:px-4 sm:text-sm"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className="nav-links">{menuLinks()}</div>
+        <div className="nav-actions">
+          {action && <a className="button nav-cta" href={action.href} aria-current={active === action.href ? "location" : undefined}>
+            {action.label}<Icon name="upRight" size={16} /></a>}
+          {nav.length > 0 && <button type="button" className="icon-btn menu-open" aria-label={ui.menu}
+            aria-controls="menu" aria-expanded={open} onClick={() => {
+              dialog.current?.showModal();
+              setOpen(true);
+            }}><Icon name="menu" /></button>}
+        </div>
+        <dialog id="menu" aria-label={ui.primary} ref={dialog} className="mobile-menu"
+          onKeyDown={wrapFocus} onClose={() => setOpen(false)}>
+          <div className="menu-top">
+            <span className="brand">{brand.wordmark}</span>
+            <button type="button" className="icon-btn" aria-label={ui.close} onClick={() => dialog.current?.close()}>
+              <Icon name="close" />
+            </button>
+          </div>
+          {menuLinks()}
+          {action && <a href={action.href} onClick={() => dialog.current?.close()}>{action.label}<Icon name="upRight" /></a>}
+        </dialog>
       </nav>
     </header>
   );

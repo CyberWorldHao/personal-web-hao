@@ -1,21 +1,8 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import AboutStats from "@/components/AboutStats";
-import ContactCard from "@/components/ContactCard";
-import ShareSection from "@/components/ShareSection";
-import Footer from "@/components/Footer";
+import { home } from "@/data/people";
+import Site, { siteMetadata } from "@/components/Site";
 
-export default function Home() {
-  return (
-    <>
-      <Navbar />
-      <main>
-        <Hero />
-        <AboutStats />
-        <ContactCard />
-        <ShareSection />
-      </main>
-      <Footer />
-    </>
-  );
+export const metadata = siteMetadata(home);
+
+export default function HomePage() {
+  return <Site site={home} />;
 }

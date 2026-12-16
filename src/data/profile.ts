@@ -1,43 +1,122 @@
-export interface Profile {
-  name: string;
+import type { MediaSlot } from "@/components/Media";
+import type { ContactBlock, ShareBlock } from "./contact";
+import type { ThemeName } from "./themes";
+
+export type LinkItem = { label: string; href: string };
+export type SymbolName = "code" | "layers" | "bolt" | "users" | "dice" | "chat";
+
+export interface BaseSection {
+  id: string;
   title: string;
-  email: string;
-  phone1: string;
-  link1?: { label: string; url: string };
-  link2?: { label: string; url: string };
-  link3?: { label: string; url: string };
-  company: string;
-  location: string;
+  eyebrow?: string;
+  subtitle?: string;
+  layout?: "split" | "center" | "wide";
+  background?: "base" | "tint" | "dark";
+  hidden?: boolean;
 }
 
-export const profile: Profile = {
-  name: 'CHONG WEI HAO',
-  title: 'Full-Stack Developer',
-  email: 'ahaoahao2000@gmail.com',
-  phone1: '+60 17-7296988',
-  link1: { label: 'Website', url: 'https://ahaoahao.netlify.app/' },
-  link2: {
-    label: 'LinkedIn',
-    url: 'https://www.linkedin.com/in/wei-hao-chong-32a29a211/',
-  },
-  link3: { label: 'GitHub', url: 'https://github.com/CyberWorldHao' },
-  company: 'Hornet Tech Pte Ltd',
-  location:
-    '7, Jalan Setia 12/22, Taman Setia Indah 81100, Johor Bahru, Johor, Malaysia.',
-};
+export interface HeroBlock extends BaseSection {
+  type: "hero";
+  accent?: string;
+  media?: MediaSlot;
+  primary?: LinkItem;
+  secondary?: LinkItem;
+  cue?: LinkItem;
+  location?: string;
+}
 
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+export interface Feature {
+  title: string;
+  text: string;
+  icon: SymbolName;
+  price?: string;
+  link?: LinkItem;
+}
 
-export const siteUrl = (
-  configuredSiteUrl && configuredSiteUrl.length > 0
-    ? configuredSiteUrl
-    : 'https://personal-web-hao.web.app'
-).replace(/\/$/, '');
+export interface WorkItem {
+  title: string;
+  text: string;
+  media: MediaSlot;
+  preview?: MediaSlot;
+  tags?: string[];
+  link?: LinkItem;
+}
 
-export function profileLinks(
-  data: Profile,
-): Array<{ label: string; url: string }> {
-  return [data.link1, data.link2, data.link3].filter(
-    (link): link is { label: string; url: string } => Boolean(link),
-  );
+export interface Gathering {
+  title: string;
+  start: string;
+  end?: string;
+  venue: string;
+  address?: string;
+  seats: number;
+  sample?: boolean;
+}
+
+export interface Game {
+  title: string;
+  players: [number, number];
+  minutes: number;
+  complexity: string;
+  genre: string;
+  tags?: string[];
+  media?: MediaSlot;
+}
+
+export interface Catalog extends BaseSection {
+  type: "catalog";
+  items: Game[];
+  labels: {
+    search: string;
+    players: string;
+    duration: string;
+    complexity: string;
+    genre: string;
+    reset: string;
+    empty: string;
+    minutes: string;
+    upTo: string;
+    results: string;
+  };
+}
+
+export interface Events extends BaseSection {
+  type: "events";
+  items: Gathering[];
+  timeZone: string;
+  locale: string;
+  labels: { available: string; full: string; sample: string; rsvp: string; timeZone: string };
+}
+
+export type Section =
+  | HeroBlock
+  | (BaseSection & { type: "showcase"; items: WorkItem[] })
+  | (BaseSection & { type: "highlights" | "services"; items: Feature[] })
+  | (BaseSection & { type: "gallery"; items: { media: MediaSlot; caption?: string }[] })
+  | (BaseSection & { type: "about"; text: string; media: MediaSlot; facts?: { label: string; value: string; logo?: MediaSlot }[] })
+  | (BaseSection & { type: "team"; items: { name: string; role: string; bio?: string; media: MediaSlot }[] })
+  | (BaseSection & { type: "testimonials"; items: { text: string; by: string; source?: LinkItem }[] })
+  | (BaseSection & { type: "faq"; items: { question: string; answer: string }[] })
+  | Catalog | Events | ContactBlock | ShareBlock;
+
+export interface SiteProfile {
+  slug: string;
+  brand: {
+    name: string;
+    wordmark: string;
+    tagline: string;
+    logo: MediaSlot;
+    icon: string;
+    appleIcon: string;
+  };
+  seo: {
+    title: string;
+    description: string;
+    image: MediaSlot;
+    organization?: { name: string; logo?: string };
+  };
+  theme: { palette: ThemeName; tokens?: Partial<Record<`--${string}`, string>> };
+  nav: LinkItem[];
+  action?: LinkItem;
+  sections: Section[];
+  footer: { location: string; navigation: string; socials: string; top: string; extra?: LinkItem[] };
 }

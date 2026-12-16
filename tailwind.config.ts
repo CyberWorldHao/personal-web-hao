@@ -5,15 +5,15 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: "#F8F9FA", // BrightSnow
-          100: "#E9ECEF", // Platinum
-          200: "#DEE2E6", // AlabasterGrey
-          300: "#CED4DA", // PaleSlate
-          400: "#ADB5BD", // PaleSlate (darker)
-          500: "#6C757D", // SlateGrey
-          600: "#495057", // IronGrey
-          700: "#343A40", // Gunmetal
-          800: "#212529", // CarbonBlack
+          50: "var(--color-brand-50)",
+          100: "var(--color-brand-100)",
+          200: "var(--color-brand-200)",
+          300: "var(--color-brand-300)",
+          400: "var(--color-brand-400)",
+          500: "var(--color-brand-500)",
+          600: "var(--color-brand-600)",
+          700: "var(--color-brand-700)",
+          800: "var(--color-brand-800)",
         },
       },
     },

@@ -1,0 +1,76 @@
+:where(.slot) {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: var(--media-ratio);
+}
+
+.skeleton {
+  --skeleton-start: color-mix(in srgb, var(--ink) 3%, var(--surface));
+  --skeleton-end: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  background-image: linear-gradient(125deg, var(--skeleton-start), var(--skeleton-end));
+}
+
+.skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 25%, var(--surface), transparent 75%);
+  animation: shimmer var(--slow, 600ms) var(--ease) both;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.content,
+.placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: var(--space-2);
+}
+
+.control {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: var(--space-12);
+  height: var(--space-12);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  transition: transform var(--fast) var(--ease);
+}
+
+.control:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::before { display: none; }
+  .control:active { transform: none; }
+}

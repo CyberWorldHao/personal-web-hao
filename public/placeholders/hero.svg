@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350" role="img" aria-labelledby="title">
+  <title id="title">Hero image 16:9</title>
+  <defs>
+    <linearGradient id="g" x2="1" y2="1">
+      <stop stop-color="#f8f9fa"/>
+      <stop offset="1" stop-color="#ced4da"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#g)" d="M0 0h2400v1350H0z"/>
+  <path fill="#f8f9fa" opacity=".38" d="M0 1260Q600 720 1200 1035T2400 795v555H0z"/>
+  <text x="1200" y="690" font-family="system-ui,sans-serif" font-size="44" text-anchor="middle" fill="#495057">Hero image 16:9</text>
+</svg>
